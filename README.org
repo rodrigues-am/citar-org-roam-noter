@@ -1,0 +1,83 @@
+#+title: citar-org-roam-noter
+
+=citar-org-roam-noter= is a tiny Emacs package that connects =citar-org-roam= reference-note creation with =org-noter=.
+
+When a new bibliography note is created via =citar= / =citar-org-roam=, it checks whether Citar knows about an associated PDF, asks the user, and inserts:
+
+#+begin_src org
+:PROPERTIES:
+:NOTER_DOCUMENT: /absolute/path/to/file.pdf
+:END:
+#+end_src
+
+* Why this exists
+
+=citar-org-roam= can select Org-roam capture templates with =citar-org-roam-capture-template-key= and pass bibliographic fields through =citar-org-roam-template-fields=.
+
+That is useful, but it does not fully solve this workflow:
+
+- only add =NOTER_DOCUMENT= if a PDF exists;
+- ignore non-PDF attachments such as HTML snapshots;
+- handle multiple PDFs by asking which one to use;
+- avoid manual prompt fields like =%^{file}= during capture.
+
+This package uses =citar-get-files=, filters existing PDFs, and advises =citar-org-roam--create-capture-note= after note creation.
+
+* Installation with Doom Emacs
+
+In =~/.doom.d/packages.el= or your Doom =packages.el=:
+
+#+begin_src emacs-lisp
+(package! citar-org-roam-noter
+  :recipe (:host github
+           :repo "rodrigues-am/citar-org-roam-noter"
+           :files ("citar-org-roam-noter.el")))
+#+end_src
+
+Then run:
+
+#+begin_src sh
+doom sync
+#+end_src
+
+In your =config.el= or =config.org=:
+
+#+begin_src emacs-lisp
+(use-package! citar-org-roam-noter
+  :after (citar citar-org-roam org)
+  :config
+  (citar-org-roam-noter-mode 1))
+#+end_src
+
+* Configuration
+
+#+begin_src emacs-lisp
+;; Ask before adding NOTER_DOCUMENT even when there is exactly one PDF.
+(setq citar-org-roam-noter-ask-before-adding t)
+
+;; Do not overwrite an existing NOTER_DOCUMENT property by default.
+(setq citar-org-roam-noter-overwrite-existing nil)
+
+;; Property name used by org-noter.
+(setq citar-org-roam-noter-property "NOTER_DOCUMENT")
+#+end_src
+
+* Manual use
+
+To repair an existing note, open the Org note and run:
+
+#+begin_src text
+M-x citar-org-roam-noter-add-property-for-citekey
+#+end_src
+
+Then type the citation key. With prefix =C-u=, the command asks even if automatic asking is disabled.
+
+* Notes
+
+If your capture template currently contains something like:
+
+#+begin_src org
+:NOTER_DOCUMENT: %^{file}
+#+end_src
+
+you can remove that prompt once this package is enabled. The package will add =NOTER_DOCUMENT= after note creation only when an associated PDF exists.
